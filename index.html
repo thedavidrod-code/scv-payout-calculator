@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCV Home Cleaning - Weekly Payout Calculator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f9f9f9;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .upload-section {
+            background: #2c5282;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .upload-section label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 13px;
+            color: white;
+        }
+        
+        .upload-section input {
+            padding: 8px;
+            border: 0.5px solid #ccc;
+            border-radius: 6px;
+            width: 100%;
+            font-size: 13px;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        
+        .jobs-table {
+            overflow-x: auto;
+            margin-bottom: 30px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        thead tr {
+            background: #333;
+            color: white;
+        }
+        
+        th {
+            text-align: left;
+            padding: 12px 10px;
+            font-weight: 600;
+            border-bottom: 2px solid #333;
+        }
+        
+        th:last-child {
+            text-align: right;
+        }
+        
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        td:last-child {
+            text-align: right;
+            font-weight: 600;
+        }
+        
+        tbody tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .summary-section {
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+        
+        .summary-section h3 {
+            margin: 0 0 20px 0;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-card {
+            background: #1976d2;
+            padding: 16px;
+            border-radius: 6px;
+            border: 1px solid #1565c0;
+            color: white;
+        }
+        
+        .summary-card p:first-child {
+            margin: 0 0 6px 0;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .summary-card p:last-child {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .cleaner-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .cleaner-card {
+            padding: 16px;
+            border-radius: 6px;
+            border: 1px solid;
+        }
+        
+        .cleaner-card.virginia {
+            background: #ffebee;
+            border-color: #ef5350;
+        }
+        
+        .cleaner-card.karina {
+            background: #e3f2fd;
+            border-color: #42a5f5;
+        }
+        
+        .cleaner-card h4 {
+            margin: 0 0 8px 0;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .cleaner-card.virginia h4 {
+            color: #c62828;
+        }
+        
+        .cleaner-card.karina h4 {
+            color: #1565c0;
+        }
+        
+        .cleaner-card .pay {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .cleaner-card.virginia .pay {
+            color: #b71c1c;
+        }
+        
+        .cleaner-card.karina .pay {
+            color: #0d47a1;
+        }
+        
+        .cleaner-card .hours {
+            margin: 6px 0 0 0;
+            font-size: 12px;
+        }
+        
+        .cleaner-card.virginia .hours {
+            color: #d32f2f;
+        }
+        
+        .cleaner-card.karina .hours {
+            color: #1976d2;
+        }
+        
+        .cleaner-card button {
+            margin-top: 12px;
+            padding: 8px 12px;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            width: 100%;
+        }
+        
+        .cleaner-card.virginia button {
+            background: #c62828;
+        }
+        
+        .cleaner-card.karina button {
+            background: #1565c0;
+        }
+        
+        .cleaner-card button:hover {
+            opacity: 0.9;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .span-red {
+            background: #ffcdd2;
+            color: #c62828;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        
+        .span-blue {
+            background: #bbdefb;
+            color: #0d47a1;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        
+        .tip-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .tip-yes {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+        
+        .tip-no {
+            background: #f5f5f5;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Weekly Payout Calculator</h1>
+            <p>Virginia: $30/hr | Karina: $27/hr</p>
+        </div>
+        
+        <div class="upload-section">
+            <label for="csvFile">Upload BookingKoala Timelogs CSV</label>
+            <input type="file" id="csvFile" accept=".csv">
+        </div>
+        
+        <div id="noData" class="no-data">
+            👆 Select your CSV file to begin
+        </div>
+        
+        <div id="container" class="hidden">
+            <div class="jobs-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Cleaner</th>
+                            <th style="text-align: right;">Job Price</th>
+                            <th style="text-align: right;">Tip</th>
+                            <th style="text-align: right;">Hours</th>
+                            <th style="text-align: right;">Rate</th>
+                            <th style="text-align: right;">Pay</th>
+                        </tr>
+                    </thead>
+                    <tbody id="jobsTable"></tbody>
+                </table>
+            </div>
+            
+            <div class="summary-section">
+                <h3>Summary</h3>
+                
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <p>Gross Revenue</p>
+                        <p id="gross">$0</p>
+                    </div>
+                    <div class="summary-card">
+                        <p>Total Tips</p>
+                        <p id="tips">$0</p>
+                    </div>
+                    <div class="summary-card">
+                        <p>Total Pay to Cleaners</p>
+                        <p id="totalpay">$0</p>
+                    </div>
+                    <div class="summary-card">
+                        <p>Revenue % of Gross</p>
+                        <p id="revenuePercent">0%</p>
+                    </div>
+                </div>
+                
+                <div class="cleaner-cards">
+                    <div class="cleaner-card virginia">
+                        <h4>Virginia Cuenca ($30/hr)</h4>
+                        <p class="pay" id="va">$0</p>
+                        <p class="hours" id="vahrs">0 hours</p>
+                        <button onclick="downloadPaystubPDF('Virginia')">📄 Export Paystub (PDF)</button>
+                    </div>
+                    <div class="cleaner-card karina">
+                        <h4>Karina Lara ($27/hr)</h4>
+                        <p class="pay" id="ka">$0</p>
+                        <p class="hours" id="kahrs">0 hours</p>
+                        <button onclick="downloadPaystubPDF('Karina')">📄 Export Paystub (PDF)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let vaJobs = [];
+        let kaJobs = [];
+        
+        document.getElementById('csvFile').addEventListener('change', handleCSVUpload);
+        
+        function handleCSVUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const csv = event.target.result;
+                const lines = csv.split('\n');
+                
+                // Parse header and find column indices
+                const headers = parseCSVLine(lines[0]);
+                const providerIdx = headers.findIndex(h => h.toLowerCase().includes('provider') && !h.toLowerCase().includes('status'));
+                const dateIdx = headers.findIndex(h => h.toLowerCase().includes('service date'));
+                const customerIdx = headers.findIndex(h => h.toLowerCase().includes('customer'));
+                const bookingIdIdx = headers.findIndex(h => h.toLowerCase().includes('booking id'));
+                const amountIdx = headers.findIndex(h => h.toLowerCase().includes('booking amount'));
+                const tipIdx = headers.findIndex(h => h.toLowerCase().includes('tip'));
+                const hoursIdx = headers.findIndex(h => h.toLowerCase().includes('total time in decimal'));
+                
+                const jobs = [];
+                let lastProvider = '';
+                let lastCustomer = '';
+                let lastAmount = 0;
+                let lastTip = 0;
+                let lastBookingId = '';
+                let lastDate = '';
+                
+                for (let i = 1; i < lines.length; i++) {
+                    if (!lines[i].trim()) continue;
+                    
+                    const values = parseCSVLine(lines[i]);
+                    
+                    // Get fields - inherit from last row if blank
+                    const providerValue = providerIdx >= 0 ? values[providerIdx].trim() : '';
+                    const provider = providerValue || lastProvider;
+                    
+                    const dateValue = dateIdx >= 0 ? values[dateIdx].trim() : '';
+                    const date = dateValue || lastDate;
+                    
+                    const customer = customerIdx >= 0 && values[customerIdx].trim() ? values[customerIdx].trim() : lastCustomer;
+                    const bookingId = bookingIdIdx >= 0 ? values[bookingIdIdx].trim() : lastBookingId;
+                    const amount = amountIdx >= 0 ? parseFloat(values[amountIdx]) : lastAmount;
+                    const tip = tipIdx >= 0 ? parseFloat(values[tipIdx]) : lastTip;
+                    const hours = hoursIdx >= 0 ? parseFloat(values[hoursIdx]) : 0;
+                    
+                    if (provider === 'Provider' || provider === 'Total' || !provider || hours === 0) {
+                        if (provider && provider !== 'Provider' && provider !== 'Total') {
+                            lastProvider = provider;
+                        }
+                        continue;
+                    }
+                    
+                    // Update last values
+                    if (customer) lastCustomer = customer;
+                    if (amount > 0) lastAmount = amount;
+                    if (tip >= 0) lastTip = tip;
+                    if (bookingId) lastBookingId = bookingId;
+                    if (providerValue) lastProvider = providerValue;
+                    if (dateValue) lastDate = dateValue;
+                    
+                    // Only include if we have required fields
+                    if (!provider || !date || hours === 0) continue;
+                    
+                    jobs.push({
+                        provider,
+                        date,
+                        customer: customer || lastCustomer,
+                        bookingId: bookingId || lastBookingId,
+                        amount: amount || lastAmount,
+                        tip: isNaN(tip) ? 0 : tip,
+                        hours: Math.round(hours * 100) / 100
+                    });
+                }
+                
+                if (jobs.length === 0) {
+                    alert('No jobs found in CSV');
+                    return;
+                }
+                
+                vaJobs = jobs.filter(j => j.provider && j.provider.includes('Virginia'));
+                kaJobs = jobs.filter(j => j.provider && j.provider.includes('Karina'));
+                
+                renderData(jobs);
+            };
+            reader.readAsText(file);
+        }
+        
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current);
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            result.push(current);
+            return result;
+        }
+        
+        function renderData(jobs) {
+            let html = '';
+            let vaTotal = 0, kaTotal = 0, vaHours = 0, kaHours = 0;
+            let totalTips = 0;
+            
+            const VA_RATE = 30;
+            const KA_RATE = 27;
+            
+            jobs.forEach(job => {
+                const isVirginia = job.provider && job.provider.includes('Virginia');
+                const spanClass = isVirginia ? 'span-red' : 'span-blue';
+                const rate = isVirginia ? VA_RATE : KA_RATE;
+                const pay = job.hours * rate;
+                const tipDisplay = job.tip > 0 ? `<span class="tip-badge tip-yes">+$${job.tip.toFixed(2)}</span>` : `<span class="tip-badge tip-no">No tip</span>`;
+                
+                html += `<tr>
+                    <td>${job.date}</td>
+                    <td>${job.customer}</td>
+                    <td><span class="${spanClass}">${job.provider}</span></td>
+                    <td style="text-align: right;">$${job.amount.toFixed(2)}</td>
+                    <td style="text-align: right;">${tipDisplay}</td>
+                    <td style="text-align: right;">${job.hours}</td>
+                    <td style="text-align: right;">$${rate}/hr</td>
+                    <td>$${pay.toFixed(2)}</td>
+                </tr>`;
+                
+                totalTips += job.tip;
+                
+                if (isVirginia) {
+                    vaTotal += pay;
+                    vaHours += job.hours;
+                } else {
+                    kaTotal += pay;
+                    kaHours += job.hours;
+                }
+            });
+            
+            const uniqueBookings = {};
+            jobs.forEach(job => {
+                if (job.bookingId && !(job.bookingId in uniqueBookings)) {
+                    uniqueBookings[job.bookingId] = job.amount;
+                }
+            });
+            
+            const grossTotal = Object.values(uniqueBookings).reduce((a, b) => a + b, 0);
+            const totalPayToCleaners = vaTotal + kaTotal;
+            const revenuePercent = grossTotal > 0 ? ((totalPayToCleaners / grossTotal) * 100).toFixed(1) : '0';
+            
+            document.getElementById('jobsTable').innerHTML = html;
+            document.getElementById('gross').textContent = '$' + grossTotal.toFixed(2);
+            document.getElementById('tips').textContent = '$' + totalTips.toFixed(2);
+            document.getElementById('totalpay').textContent = '$' + totalPayToCleaners.toFixed(2);
+            document.getElementById('revenuePercent').textContent = revenuePercent + '%';
+            document.getElementById('va').textContent = '$' + vaTotal.toFixed(2);
+            document.getElementById('vahrs').textContent = vaHours.toFixed(1) + ' hours';
+            document.getElementById('ka').textContent = '$' + kaTotal.toFixed(2);
+            document.getElementById('kahrs').textContent = kaHours.toFixed(1) + ' hours';
+            
+            document.getElementById('container').classList.remove('hidden');
+            document.getElementById('noData').classList.add('hidden');
+        }
+        
+        function downloadPaystubPDF(cleaner) {
+            const jobs = cleaner === 'Virginia' ? vaJobs : kaJobs;
+            const name = cleaner === 'Virginia' ? 'Virginia Cuenca' : 'Karina Lara';
+            const rate = cleaner === 'Virginia' ? 30 : 27;
+            const bgColor = cleaner === 'Virginia' ? '#ffebee' : '#e3f2fd';
+            const accentColor = cleaner === 'Virginia' ? '#c62828' : '#1565c0';
+            const lightAccent = cleaner === 'Virginia' ? '#ffcdd2' : '#bbdefb';
+            
+            if (!jobs || jobs.length === 0) {
+                alert('No jobs for ' + name);
+                return;
+            }
+            
+            let totalHours = 0;
+            let totalPay = 0;
+            let jobsHTML = '';
+            
+            jobs.forEach((job, index) => {
+                const pay = job.hours * rate;
+                totalHours += job.hours;
+                totalPay += pay;
+                
+                const rowBg = index % 2 === 0 ? '#ffffff' : '#f9f9f9';
+                jobsHTML += `
+                    <tr style="background-color: ${rowBg};">
+                        <td style="padding: 12px; border-bottom: 1px solid #eee;">${job.date}</td>
+                        <td style="padding: 12px; border-bottom: 1px solid #eee;">${job.customer}</td>
+                        <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right;">${job.hours}</td>
+                        <td style="padding: 12px; border-bottom: 1px solid #eee; text-align: right; font-weight: 600;">$${pay.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+            
+            const element = document.createElement('div');
+            element.innerHTML = `
+<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 40px; max-width: 800px;">
+    <div style="background: linear-gradient(135deg, ${accentColor} 0%, ${lightAccent} 100%); padding: 40px 30px; color: ${accentColor}; text-align: center; border-radius: 8px; margin-bottom: 30px;">
+        <h1 style="margin: 0 0 5px 0; font-size: 28px; font-weight: 600;">Paystub</h1>
+        <p style="margin: 0; font-size: 14px; opacity: 0.9;">SCV Home Cleaning</p>
+    </div>
+    
+    <div style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #eee;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+            <span style="color: #666; font-weight: 500;">Employee:</span>
+            <span style="font-weight: 600; color: #333;">${name}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+            <span style="color: #666; font-weight: 500;">Hourly Rate:</span>
+            <span style="font-weight: 600; color: #333;">$${rate}/hour</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 14px;">
+            <span style="color: #666; font-weight: 500;">Pay Period:</span>
+            <span style="font-weight: 600; color: #333;">${jobs[0].date} - ${jobs[jobs.length - 1].date}</span>
+        </div>
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <h3 style="margin: 0 0 15px 0; font-size: 16px; font-weight: 600; color: #333;">Job Details</h3>
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: ${lightAccent};">
+                    <th style="padding: 12px; text-align: left; font-weight: 600; color: ${accentColor}; border: none; font-size: 13px;">Date</th>
+                    <th style="padding: 12px; text-align: left; font-weight: 600; color: ${accentColor}; border: none; font-size: 13px;">Customer</th>
+                    <th style="padding: 12px; text-align: right; font-weight: 600; color: ${accentColor}; border: none; font-size: 13px;">Hours</th>
+                    <th style="padding: 12px; text-align: right; font-weight: 600; color: ${accentColor}; border: none; font-size: 13px;">Pay</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${jobsHTML}
+                <tr style="background: ${bgColor};">
+                    <td colspan="2" style="padding: 14px 12px; font-weight: 700; color: ${accentColor}; border: none; border-top: 2px solid ${accentColor}; border-bottom: 2px solid ${accentColor}; text-align: left;">TOTAL</td>
+                    <td style="padding: 14px 12px; font-weight: 700; color: ${accentColor}; border: none; border-top: 2px solid ${accentColor}; border-bottom: 2px solid ${accentColor}; text-align: right;">${totalHours.toFixed(1)}</td>
+                    <td style="padding: 14px 12px; font-weight: 700; color: ${accentColor}; border: none; border-top: 2px solid ${accentColor}; border-bottom: 2px solid ${accentColor}; text-align: right;">$${totalPay.toFixed(2)}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div style="background: ${bgColor}; padding: 20px; border-radius: 6px; margin-top: 20px;">
+        <div style="display: flex; justify-content: space-between; padding: 10px 0; font-size: 16px; font-weight: 600; color: ${accentColor};">
+            <span>Total Hours:</span>
+            <span>${totalHours.toFixed(1)} hours</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 10px 0; font-size: 16px; font-weight: 600; color: ${accentColor};">
+            <span>Gross Pay:</span>
+            <span>$${totalPay.toFixed(2)}</span>
+        </div>
+    </div>
+    
+    <div style="text-align: center; padding: 20px; border-top: 1px solid #eee; font-size: 12px; color: #999; margin-top: 20px;">
+        Generated on ${new Date().toLocaleDateString()} | <span style="font-weight: 600; color: ${accentColor};">SCV Home Cleaning</span>
+    </div>
+</div>
+            `;
+            
+            const opt = {
+                margin: 10,
+                filename: name + '_Paystub_' + new Date().toISOString().split('T')[0] + '.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { orientation: 'portrait', unit: 'mm', format: 'letter' }
+            };
+            
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>
